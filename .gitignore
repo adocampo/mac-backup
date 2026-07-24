@@ -1,0 +1,18 @@
+# User dotfiles (should never end up here)
+.backup-manifest
+Brewfile
+zsh/
+vscode/
+ssh/
+copilot/
+karabiner/
+iterm2/
+macos/
+config/
+app-support/
+local/
+
+# OS
+.DS_Store
+*~
+*.swp

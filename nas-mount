@@ -1,0 +1,63 @@
+#!/bin/bash
+# Mount/unmount NAS shares (SMB) - macOS equivalent of fstab CIFS mounts
+CRED_DIR="$HOME/.config/samba"
+
+mount_nas() {
+    local server="$1" share="$2" mountpoint="$3" cred_name="$4"
+    local cred_file="$CRED_DIR/${cred_name}.conf"
+
+    if mount | grep -q "$mountpoint"; then
+        echo "✓ $mountpoint already mounted"
+        return 0
+    fi
+
+    if [ ! -f "$cred_file" ]; then
+        echo "✗ Credentials file not found: $cred_file"
+        return 1
+    fi
+
+    local user pass
+    user=$(grep '^username=' "$cred_file" | cut -d= -f2)
+    pass=$(grep '^password=' "$cred_file" | cut -d= -f2)
+
+    mkdir -p "$mountpoint"
+    mount_smbfs -o nobrowse "//${user}:${pass}@${server}/${share}" "$mountpoint"
+    if [ $? -eq 0 ]; then
+        echo "✓ Mounted $mountpoint"
+    else
+        echo "✗ Failed to mount $mountpoint"
+        return 1
+    fi
+}
+
+umount_nas() {
+    local mountpoint="$1"
+    if mount | grep -q "$mountpoint"; then
+        umount "$mountpoint" && echo "✓ Unmounted $mountpoint" || echo "✗ Failed to unmount $mountpoint"
+    else
+        echo "– $mountpoint not mounted"
+    fi
+}
+
+case "${1:-mount}" in
+    mount)
+        mount_nas "192.168.1.100" "NAS"   "$HOME/NAS01" "nas_main"
+        mount_nas "192.168.1.101" "NAS02" "$HOME/NAS02" "nas_backup"
+        ;;
+    umount|unmount)
+        umount_nas "$HOME/NAS01"
+        umount_nas "$HOME/NAS02"
+        ;;
+    status)
+        for mp in "$HOME/NAS01" "$HOME/NAS02"; do
+            if mount | grep -q "$mp"; then
+                echo "✓ $mp mounted"
+            else
+                echo "✗ $mp not mounted"
+            fi
+        done
+        ;;
+    *)
+        echo "Usage: nas-mount [mount|umount|status]"
+        ;;
+esac
