@@ -145,7 +145,7 @@ check_repo_visibility() {
     echo ""
     echo -e "${RED}╔══════════════════════════════════════════════════════════════════╗${NC}"
     echo -e "${RED}║                                                                  ║${NC}"
-    echo -e "${RED}║   ⚠  WARNING: YOUR DOTFILES REPO IS PUBLIC  ⚠                   ║${NC}"
+    echo -e "${RED}║   ⚠  WARNING: YOUR DOTFILES REPO IS PUBLIC  ⚠                    ║${NC}"
     echo -e "${RED}║                                                                  ║${NC}"
     printf "${RED}║   ${NC}%-60s${RED}   ║${NC}\n" "$https_url"
     echo -e "${RED}║                                                                  ║${NC}"
